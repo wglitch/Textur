@@ -289,14 +289,56 @@ header #count{display:inline;margin-left:5px;font:12px monospace}
 #listBox .row button{font-size:14px}
 #trans .token{color:inherit!important}
 #page{min-height:65px}
+@media(min-width:850px){
+ main:has(#panels:not([hidden])){max-width:1450px;display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,var(--dock,41%),62%);grid-template-rows:auto minmax(0,1fr) auto}
+ main header,main footer{grid-column:1/-1}
+ #panels:not([hidden]){position:relative;grid-column:2;grid-row:2;height:100%;margin:0 12px 0 0;padding-left:18px;border-radius:14px}
+ #gripper{position:absolute;height:100%;width:17px;top:0;left:0;cursor:col-resize;z-index:3}
+ #gripper:after{width:5px;height:53px}
+ #trans .remember{background:#ffdeaa}
+}
+#redo{margin:0}
+#toolrow #exportTool{display:flex}
+#toolrow #exportTool svg{width:27px;height:27px}
+#clipsBtn{position:relative}
+#clipsBtn.busy:after,#clipsBtn.warn:after{content:'';position:absolute;width:9px;height:9px;right:3px;top:5px;border-radius:50%;background:#197c69}
+#clipsBtn.warn:after{background:#d64a20}
+#shelf .row .entry{display:block;min-width:0;flex:1;text-align:left;overflow:hidden;padding:7px}
+.entry b,.entry small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry small{margin-top:4px;font:12px system-ui}
+#shelf time{flex:none;color:#393838;font-size:13px}
+#shelf .issue{padding:10px 4px;color:#933620;overflow-wrap:anywhere;border-bottom:1px solid #ddd}
+#shelf .issue p{font:14px system-ui;margin:4px 0}
+#shelf .issue button{padding:6px 12px;background:#eee;margin-right:8px}
+#shelf .row .brief{min-width:0;overflow-wrap:anywhere;flex:1;padding:9px 5px}
+#shelf .row .brief small{display:block}
+#shelf .row .brief b{font:600 14px system-ui}
+#insertMenu{max-width:min(420px,95vw)}
+#insertMenu button{min-height:44px}
+#exportBox button{margin:5px}
+#dropSpot{position:absolute;z-index:4;width:3px;height:1.55em;background:#d44821;pointer-events:none}
+#reading{overflow:auto;max-height:46dvh;white-space:pre-wrap;padding:10px 0}
+#reading p{font:23px/1.5 system-ui;color:#292724;margin:6px 0 22px}
+#reading small{display:block;color:#a14127}
+#reading hr{border:0;border-bottom:1px solid #d5c6b8}
+#studio #record{min-height:49px}
+#studio #dismiss{color:#982f21}
+#note{max-width:86vw}
+@media(max-width:849px){
+ main.typing footer{display:none}
+ main.typing header{visibility:visible;height:42px}
+ main.typing header button{min-height:36px}
+ main.typing #page{flex:1}
+}
+@media(max-width:480px){header #redo{display:inline-flex}header #count{font-size:11px}header strong{gap:2px;font-size:21px}header #menuBtn{padding:5px}#shelf .row button{padding-inline:6px}}
 </style>
 <main><header><strong><svg viewBox="0 0 36 40" stroke="currentColor" stroke-linecap="round" stroke-width="3.5"><path d="M3 17v6M9 10v20M15 4v32M21 13v14M27 8v24M33 16v8"/></svg>textur</strong><time id="count"></time><button id="saved" title="Spara eller öppna projekt" onclick="menu()">Projekt</button>
-<button class="push" id="undo" title="Ångra" data-i="undo"></button><button id="menuBtn" aria-label="Projekt och inställningar" onclick="menu()">•••</button><button id="done" aria-label="Klar">✓</button></header>
+<button class="push" id="undo" title="Ångra" data-i="undo"></button><button id="redo" title="Gör om" data-i="redo"></button><button id="menuBtn" aria-label="Projekt och inställningar" onclick="menu()">•••</button><button id="done" aria-label="Klar">✓</button></header>
 <div id="note" hidden></div>
 <div id="tabs" hidden><span></span><span></span></div>
 <div id="page">
 <div id="mirror" aria-hidden="true"></div>
-<textarea id="story" aria-label="Mitt inslag" placeholder="Skriv ditt inslag eller öppna klipplistan …" spellcheck="true"></textarea>
+<textarea autocomplete="off" name="inslag" id="story" aria-label="Mitt inslag" placeholder="Skriv ditt inslag eller öppna klipplistan …" spellcheck="true"></textarea>
 <div id="gripLayer"></div>
 </div>
 <section id="panels" hidden>
@@ -311,29 +353,28 @@ header #count{display:inline;margin-left:5px;font:12px monospace}
 <div id="toolrow">
 <button id="play" title="Spela eller pausa" data-i="play"></button>
 <button id="rec" title="Spela in" aria-label="Spela in"></button>
-<button id="clipsBtn" aria-label="Klipplista" title="Klipplista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 7h12M9 17h12"/><circle cx="4" cy="7" r="1.45"/><circle cx="4" cy="17" r="1.45"/></svg></button>
+<button id="clipsBtn" title="Klipplista" aria-label="Klipplista"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 2l6 3-6 3zm0 7 6 3-6 3zm0 7 6 3-6 3z"/><path d="M10 5h12M10 12h12M10 19h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 <button id="editBtn" title="Redigera" data-i="cut"></button>
 <button id="fold" aria-label="Ljudkurva" title="Ljudkurva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M2 10v4m4-8v12m4-16v20m4-15v10m4-12v14m4-10v6"/></svg></button>
-<button id="typeBtn" title="Textformat">Aa</button>
+
 <button id="atPoint" title="Infoga vid markören">＋</button>
-<button id="speed" title="Hastighet">1×</button>
-<button id="redo" title="Gör om" data-i="redo"></button>
-</div></footer>
+<button id="exportTool" title="Exportera" data-i="download"></button><button id="speed" title="Hastighet">1×</button>
+
+<button id="typeBtn" title="Textformat">Aa</button></div></footer>
 </main>
 <dialog id="listBox" class="popup">
 <div class="row"><h2>Klipplista</h2><button class="push" onclick="listBox.close()">×</button></div>
-<div class="row"><button onclick="file.click()" class="outline" data-i="plus">Ljudfil</button><button class="outline" onclick="listBox.close();openStudio(null,null,true);capture()">● Spela in</button><button class="outline" onclick="listBox.close();openStudio()">Manus</button></div>
 <input multiple type="file" id="file" hidden>
 <div class="row"><small id="progress"></small><button id="cancelJob" hidden>Avbryt</button></div>
 <div id="shelf"></div></dialog>
 <dialog id="actions" class="popup"><button id="cut" data-i="cut">Klipp ut</button><button id="copy" data-i="copy">Kopiera</button><button id="paste" data-i="paste">Klistra in</button><button id="remove" data-i="trash">Ta bort</button></dialog>
 <dialog id="formats" class="popup"><div class="row"><h2>Format</h2><button class="push" onclick="formats.close()">×</button></div><div id="fontOptions"></div></dialog>
 <dialog id="exportBox"><div class="row"><h2>Exportera ljud</h2><button class="push" onclick="exportBox.close()">×</button></div>
-<button class="outline" id="wavBtn">WAV · 16 bit</button><button class="primary" id="mp3Btn">MP3 · 128 kbit/s</button><p id="exportMsg"></p></dialog>
+<button class="outline" id="wavBtn">WAV · 16 bit</button><button class="primary" id="mp3Btn">MP3 · 128 kbit/s</button><div class="menuGrid"><button onclick="backup()">Spara .textur</button><button onclick="exportText(false)">Spara textfil</button><button onclick="exportText(true)">Kopiera text</button></div><p id="exportMsg"></p></dialog>
 <dialog id="studio">
 <div class="row"><h2 id="studioTitle">Manus</h2><button class="push" id="dismiss">Stäng</button></div>
 <input id="scriptTitle" placeholder="Namn på manus" maxlength="90">
-<textarea id="scriptBody" placeholder="Skriv din speak här …"></textarea>
+<div id="reading" hidden></div><textarea id="scriptBody" placeholder="Skriv din speak här …"></textarea>
 <div class="row"><small id="estimate"></small><button class="outline push" id="insertScript">Lägg i inslag</button></div>
 <p id="micInfo" role="status"></p><meter id="meter" min="0" max="1" hidden></meter>
 <audio id="review" controls hidden></audio>
@@ -367,12 +408,13 @@ header #count{display:inline;margin-left:5px;font:12px monospace}
 <small id="micStatus">Välj inspelningskälla efter att mikrofonen har godkänts. Originalfilen sparas i projektet.</small>
 <div class="menuGrid"><button onclick="if(confirm('Rensa inslaget men behålla alla källor?')){projects.close();change([],0)}">Rensa inslaget</button><button onclick="projects.close();resetDemo()">Återställ demo</button></div>
 </dialog>
-<dialog id="insertMenu"><div class="row"><h2>Vid markören</h2><button class="push" onclick="insertMenu.close()">Stäng</button></div>
-<button onclick="insertMenu.close();openStudio(null,left?doc.length:lo)">+ Manus</button>
-<button onclick="insertMenu.close();choose(false,left?doc.length:lo,left?doc.length:lo);openStudio(null,lo,true);capture()">● Spela in här</button>
+<dialog id="insertMenu"><div class="row"><h2>Lägg till</h2><button class="push" onclick="insertMenu.close()">Stäng</button></div>
+<button onclick="file.click()">Ljud- eller videofil</button>
+<button onclick="insertMenu.close();openStudio(null,lo,true);capture()">● Spela in här</button>
+<button id="tabBtn" onclick="captureTab()">Ljud från flik · Endast dator</button>
 <button id="newline">↵ Nytt stycke</button>
 <button onclick="insertMenu.close();replace([{space:true,a:0,b:R/2,text:'⏸ 0,5 s'}])">Infoga paus · 0,5 s</button>
-<button onclick="insertFromSource()">Infoga källmaterial</button>
+
 </dialog>
 <dialog id="sourceEdit"><div class="row"><h2>Redigera källa</h2><button class="push" onclick="sourceEdit.close()">Avbryt</button><button id="saveText" class="primary">Spara</button></div>
 <p>Byt stycke med Enter. Rättelser påverkar bara källtexten. Om antalet ord ändras uppskattas tiderna i den ändrade delen.</p>
@@ -554,7 +596,7 @@ function readEditor(){
 story.addEventListener('selectionchange',readEditor)
 story.addEventListener('select',readEditor)
 story.onkeyup=readEditor;story.onclick=readEditor
-story.onfocus=()=>{if(!panels.hidden)closeSheet(false);if(!waveBar.hidden)wave.hidden=waveBar.hidden=true;readEditor()}
+story.onfocus=()=>{if(!desktop.matches&&!panels.hidden)closeSheet(false);if(!waveBar.hidden)wave.hidden=waveBar.hidden=true;readEditor()}
 story.onblur=()=>requestAnimationFrame(renderCaret)
 function subset(a,b){
  let out=[]
@@ -608,6 +650,8 @@ function editText(value,at){
  let old=priorText,l=0,end=old.length,h=value.length
  while(l<end&&l<h&&l<Math.min(at,caret)&&old[l]===value[l])l++
  while(end>l&&h>l&&old[end-1]===value[h-1]){end--;h--}
+ if(storyInputRange?.old===old&&storyInputRange.a===0&&storyInputRange.b===old.length){l=0;end=old.length;h=value.length}
+ storyInputRange=null
  let start=l,stop=end,keep
  for(let [i,t] of doc.entries()){
  if(!t.script)continue
@@ -637,6 +681,8 @@ function editText(value,at){
  }
  commitCharacters(next,at,true)
 }
+let storyInputRange=null
+story.addEventListener("beforeinput",()=>{storyInputRange={old:story.value,a:story.selectionStart,b:story.selectionEnd}})
 story.onbeforeinput=e=>{if(e.inputType==='historyUndo'||e.inputType==='historyRedo'){e.preventDefault();(e.inputType==='historyUndo'?undo:redo).click()}}
 story.oninput=e=>{if(!e.isComposing&&story.value!==priorText)editText(story.value,story.selectionStart)}
 story.oncompositionend=()=>{if(story.value!==priorText)editText(story.value,story.selectionStart)}
@@ -677,7 +723,7 @@ document.onkeydown=e=>{
  else if(e.target!==story&&e.key===' '&&e.target===document.body){e.preventDefault();play.click()}
 }
 function libraryList(){
- shelf.replaceChildren()
+ shelf.replaceChildren();jobRows()
  for(let d of scripts){
  let row=document.createElement('div'),b=document.createElement('button'),del=document.createElement('button')
  row.className='row';b.textContent='¶ '+(d.auto?d.body.trim().slice(0,34)||'Manus':d.title||'Manus')+' · ~'+fmt(draftToken(d).b);b.style.color='#86510a'
@@ -686,7 +732,8 @@ function libraryList(){
  if([doc,buffer,...past.map(x=>x.doc),...future.map(x=>x.doc)].some(a=>a.some(t=>t.script===d.key)))return notify('Ta bort platshållaren i inslaget först.')
  if(confirm('Ta bort manus?')){scripts=scripts.filter(x=>x!==d);libraryList();persist()}
  }
- row.append(b,del);shelf.append(row)
+ let time=entry(b,b.textContent.split(' · ~')[0],'Manus','~'+durationLabel(draftToken(d).b))
+ row.append(b,time,del);shelf.append(row)
  }
  srcName.textContent=source.selectedOptions[0].text
  for(let o of [...source.options]){
@@ -694,7 +741,8 @@ function libraryList(){
  r.className='row';let id=+o.value
  b.textContent=(o.selected?'✓ ':'')+o.text+(id?' · '+(activeJob===id?'Transkriberar':sources[id].status):'');b.style.color=color({id:+o.value})
  b.onclick=()=>{source.value=o.value;source.onchange();listBox.close();showSheet()}
- r.append(swatch(id),b)
+ let time=entry(b,o.text,id?(activeJob===id?'Transkriberar':sources[id].status):'Demo',durationLabel(id?sources[id].pcm.length:offset))
+ r.append(swatch(id),b,time)
  if(jobs.includes(id)){
  let cancel=document.createElement('button');cancel.textContent='Avbryt';cancel.onclick=()=>{jobs.splice(jobs.indexOf(id),1);sources[id].status='Avbruten';libraryList();persist()};r.append(cancel)
  }
@@ -730,9 +778,10 @@ function showSources(){
 source.onchange=()=>{queryBox.value='';showSources();choose(true,0,0);persist()}
 queryBox.oninput=()=>{for(let r of trans.children)r.hidden=!r.textContent.toLowerCase().includes(queryBox.value.toLowerCase())}
 function choose(side,l,h,f=l){
- stop();left=side;lo=l;hi=h;focusAt=f;pos=total(items().slice(0,l));update()
+ if(!side)remember();stop();left=side;lo=l;hi=h;focusAt=f;pos=total(items().slice(0,l));update()
 }
 function update(){
+ savedRange()
  let a=items(),[l,h]=bounds(focusAt)
  for(let root of [trans]){
  root.querySelector('.activeP')?.classList.remove('activeP')
@@ -743,9 +792,9 @@ function update(){
  }
  count.textContent=(doc.some(t=>t.script)?'~':'')+fmt(total(doc))
  hint.textContent=left?(hi>lo?'Markerat · ':'Stycke · ')+(total(selected())/R).toFixed(1)+' s':'Markera text eller välj ett stycke'
- add.disabled=!left||!selected().length;copy.disabled=!selected().length;cut.disabled=left||!selected().length;remove.disabled=cut.disabled&&!emptyAt()
+ add.disabled=left?!selected().length:memory?.id!==source.value;copy.disabled=!selected().length;cut.disabled=left||!selected().length;remove.disabled=cut.disabled&&!emptyAt()
  paste.disabled=!buffer.length;undo.disabled=!past.length;redo.disabled=!future.length
- all.disabled=exp.disabled=!doc.length;focusClip()
+ all.disabled=exp.disabled=false;focusClip()
  draw()
 }
 function point(node,off,end=null){
@@ -923,6 +972,7 @@ function getRecord(k){
  })
 }
 function applyProject(m,tracks){
+ memory=null;failures.length=0;sourceScroll.clear()
  stop();past=[];future=[];buffer=[];jobs.length=0;scripts=m.scripts||[]
  restoreDemoText(m.demotext);sources.length=demo.length
  for(let [id,s] of tracks){sources[id]=s;if(s.status==='I kö')jobs.push(id)}
@@ -1042,23 +1092,19 @@ function transcript(s,data){
  Object.assign(s,{words,times,ends,breaks})
  return true
 }
-file.onchange=()=>{
- for(let f of file.files)pending.push({key:'q'+Date.now()+'-'+Math.random(),file:f})
- file.value='';persist();decodeNext()
-}
+file.onchange=()=>queueFiles([...file.files])
 async function decodeNext(){
  if(decoding)return
  decoding=true
  while(pending.length){
  let {file:f}=pending[0]
  try{
- let b=await new OfflineAudioContext(1,1,R).decodeAudioData(await f.arrayBuffer())
- let pcm=new Int16Array(b.length)
- for(let i=0;i<b.numberOfChannels;i++){let ch=b.getChannelData(i);for(let j=0;j<b.length;j++)pcm[j]+=Math.max(-1,Math.min(1,ch[j]))*32767/b.numberOfChannels}
- let id=sources.push({pcm,original:f,name:f.name,words:[f.name],times:[0],status:'I kö'})-1
+ let {pcm,original}=await importMedia(f)
+ if(!pcm.length)throw Error('Tomt ljud')
+ let id=sources.push({pcm,original,name:f.name,words:[f.name],times:[0],status:'I kö'})-1
  source.add(new Option(f.name,id));jobs.push(id)
  if(source.length===2&&+source.value===0&&panels.hidden){source.value=id;showSources()}
- }catch{notify('Kunde inte läsa '+f.name)}
+ }catch(error){failImport(f,'Ljudet kunde inte läsas. '+error.message)}
  pending.shift();libraryList();persist();pump()
  }
  decoding=false
@@ -1070,7 +1116,7 @@ function pump(){
  cancelJob.hidden=false;libraryList()
  function finish(status){
  if(activeJob!==id)return
- s.status=status;activeJob=null;if(status==='Klar')placeTranscript(id)
+ s.status=status;activeJob=null;if(status==='Klar'){if(s.readings)placeBatch(id);else placeTranscript(id)}
  if(+source.value===id&&status==='Klar'){
  showSources();if(left)choose(true,0,0)
  }
@@ -1092,6 +1138,7 @@ function pump(){
 }
 function fit(){
  let v=window.visualViewport
+ mainEl.classList.toggle('typing',!desktop.matches&&document.activeElement===story&&!!v&&window.innerHeight-v.height>100)
  if(!v||v.scale!==1)return
  document.documentElement.style.setProperty('--height',v.height+'px')
  document.documentElement.style.setProperty('--top',v.offsetTop+'px')
@@ -1128,7 +1175,7 @@ function focusClip(){
  if(c)for(let i=c.l;i<c.h;i++)mirror.children[i]?.classList.add('active')
 }
 fold.onclick=()=>{
- blurEditor();if(!panels.hidden)closeSheet()
+ blurEditor();if(left)syncPoint();if(!desktop.matches&&!panels.hidden)closeSheet()
  wave.hidden=waveBar.hidden=!waveBar.hidden
  fold.setAttribute('aria-expanded',String(!wave.hidden));draw();reveal()
 }
@@ -1153,6 +1200,7 @@ function syncScript(d){
 }
 scriptBody.oninput=scriptTitle.oninput=editDraft
 function openStudio(key=null,at=null,free=false){
+ batch=null;record.onclick=()=>capture(false);reading.hidden=true;dismiss.textContent="Avbryt"
  stop();target=at
  let d=scripts.find(x=>x.key===key)
  if(!d&&!free){d={key:uid(),title:'Speak '+(scripts.length+1),body:''};scripts.push(d)}
@@ -1175,6 +1223,7 @@ insertScript.onclick=()=>{
  studio.close();insertParts([draftToken(d)]);switchTab(true)
 }
 function releaseMic(){
+ sharedStream?.getTracks().forEach(t=>t.stop());sharedStream=null
  cancelAnimationFrame(recordFrame);stream?.getTracks().forEach(t=>t.stop());stream=null
  micCtx?.close().catch(()=>{});micCtx=null;meter.hidden=true
 }
@@ -1193,16 +1242,17 @@ function closeStudio(){
 }
 studio.oncancel=e=>{e.preventDefault();closeStudio()};dismiss.onclick=closeStudio
 discard.onclick=()=>{resetTake();insertScript.hidden=!draftId||doc[target]?.script===draftId}
-async function capture(){
+async function capture(tab=false){
  if(take&&!confirm('Ersätta den nuvarande tagningen?'))return
  if(recorder?.state==='recording'){record.disabled=true;recorder.stop();return}
  resetTake();record.disabled=true;let session=++recordSession;scriptTitle.blur();scriptBody.blur()
  try{
- let input=await navigator.mediaDevices.getUserMedia({audio:{sampleRate:{ideal:48000},channelCount:{ideal:1},echoCancellation:{ideal:false},autoGainControl:{ideal:false},noiseSuppression:{ideal:false},...(preferred?{deviceId:{ideal:preferred}}:{})}})
+ let input=tab?await tabInput():await navigator.mediaDevices.getUserMedia({audio:{sampleRate:{ideal:48000},channelCount:{ideal:1},echoCancellation:{ideal:false},autoGainControl:{ideal:false},noiseSuppression:{ideal:false},...(preferred?{deviceId:{ideal:preferred}}:{})}})
+ if(tab)sharedStream.getVideoTracks()[0].onended=()=>{if(recorder?.state==='recording')recorder.stop()}
  let track=input.getAudioTracks()[0]
  micStatus.textContent=track.label+' · '+(track.getSettings?.().sampleRate||'okänd frekvens')+' Hz · Redigering och WAV 22,05 kHz'
  devices()
- if(!studio.open||session!==recordSession){input.getTracks().forEach(t=>t.stop());return}
+ if(!studio.open||session!==recordSession){input.getTracks().forEach(t=>t.stop());if(tab)releaseMic();return}
  stream=input
  let chunks=[],r
  try{r=new MediaRecorder(stream,{audioBitsPerSecond:192000})}catch{r=new MediaRecorder(stream)}
@@ -1213,29 +1263,28 @@ async function capture(){
  releaseMic();record.disabled=false
  if(!chunks.length){resetTake();micInfo.textContent='Ingen inspelning. Försök igen.';return}
  take=new Blob(chunks,{type:r.mimeType||chunks[0].type})
- review.src=URL.createObjectURL(take);review.hidden=discard.hidden=acceptTake.hidden=false
- record.textContent='● Ta om';micInfo.textContent='Lyssna och godkänn tagningen'
+ micInfo.textContent='Sparar inspelning …';acceptTake.onclick()
  }
  micCtx=new AudioContext();micCtx.resume()
  let analyser=micCtx.createAnalyser(),data=new Float32Array(512)
  micCtx.createMediaStreamSource(stream).connect(analyser)
  r.start();recordStart=performance.now();meter.hidden=false
- scriptBody.readOnly=scriptTitle.readOnly=true;insertScript.hidden=true;record.disabled=false;record.textContent='■ Stoppa'
+ scriptBody.readOnly=scriptTitle.readOnly=true;insertScript.hidden=true;record.disabled=false;record.textContent='■ Stoppa och spara'
  function tick(){
  analyser.getFloatTimeDomainData(data);meter.value=Math.max(...data.map(Math.abs))*2
  micInfo.textContent='● '+fmt((performance.now()-recordStart)*R/1000);recordFrame=requestAnimationFrame(tick)
  }
  tick()
- }catch{if(session!==recordSession)return;resetTake();micInfo.textContent='Mikrofonen kunde inte starta. Kontrollera mikrofonåtkomst.'}
+ }catch(err){if(session!==recordSession)return;resetTake();if(tab){record.onclick=()=>capture(true);micInfo.textContent=err.message;return}micInfo.textContent='Mikrofonen kunde inte starta. Kontrollera mikrofonåtkomst.'}
 }
-record.onclick=capture
+record.onclick=()=>capture(false)
 acceptTake.onclick=async()=>{
  if(!take)return
  acceptTake.disabled=record.disabled=discard.disabled=dismiss.disabled=true
  try{
  let b=await new OfflineAudioContext(1,1,R).decodeAudioData(await take.arrayBuffer())
  let pcm=Int16Array.from(b.getChannelData(0),v=>32767*Math.max(-1,Math.min(1,v)))
- let name=scriptTitle.value||'Speak',id=sources.push({name,pcm,original:take,words:[scriptBody.value||name],times:[0],status:'I kö',manus:draftId,effect:+voice.value})-1
+ let name=scriptTitle.value||'Speak',id=sources.push({name,pcm,original:take,words:[scriptBody.value||name],times:[0],status:'I kö',readings:batch,manus:draftId,effect:+voice.value})-1
  source.add(new Option(name,id));jobs.push(id)
  let tok={join:doc[target]?.join,...fullSound(id),text:scriptBody.value||name,clip:uid(),waiting:true}
  recordSession++;resetTake();studio.close()
@@ -1243,18 +1292,13 @@ acceptTake.onclick=async()=>{
  if(draftId&&doc[target]?.script===draftId)change([...doc.slice(0,target),tok,...doc.slice(target+1)],target)
  else insertParts([tok])
  switchTab(true)
- }else{source.value=id;source.onchange();showSheet()}
+ }else if(!batch){source.value=id;source.onchange();showSheet()}else notify('Tagningen är sparad. Matchar prator …')
  libraryList();persist();pump()
- }catch{micInfo.textContent='Kunde inte läsa tagningen. Prova att ta om.'}
+ }catch{micInfo.textContent='Kunde inte spara. Försök igen.';acceptTake.hidden=false;acceptTake.textContent='Försök spara igen'}
  finally{acceptTake.disabled=record.disabled=discard.disabled=dismiss.disabled=false}
 }
 const fullSound=id=>({id,a:0,b:sources[id].pcm.length})
-rec.onclick=()=>{
- let i=!left?focusAt:null
- if(i!=null&&!doc[i]?.script&&lo>0&&doc[lo-1]?.script&&offsets[lo-1].end===caret)i=lo-1
- let key=i!=null?doc[i]?.script:null
- openStudio(key,i,!key);capture()
-}
+rec.onclick=()=>{blurEditor();if(left)syncPoint();startReading()}
 function placeTranscript(id){
  function expand(list){
  return list.flatMap(t=>t.id===id&&t.waiting?stamp(tokens(id)).map((w,k)=>k?w:{...w,join:t.join}):[t])
@@ -1646,18 +1690,19 @@ function closePopups(){
 }
 gripper.onpointerdown=e=>{grabY=e.clientY;gripper.setPointerCapture(e.pointerId)}
 gripper.onpointerup=e=>{
+ if(desktop.matches){try{localStorage.setItem('textur.dock',sizeDock(e))}catch{}return}
  let delta=grabY-e.clientY
  level(Math.abs(delta)<10?(sheetLevel+1)%3:Math.max(0,Math.min(2,sheetLevel+Math.sign(delta))))
 }
 trans.addEventListener('touchstart',e=>{swipeStartY=e.touches[0].clientY},{passive:true})
 trans.addEventListener('touchmove',e=>{
- if(getSelection().isCollapsed&&sheetLevel===1&&swipeStartY-e.touches[0].clientY>14)level(2)
+ if(!desktop.matches&&getSelection().isCollapsed&&sheetLevel===1&&swipeStartY-e.touches[0].clientY>14)level(2)
 },{passive:true})
-trans.addEventListener('wheel',e=>{if(e.deltaY>0&&sheetLevel===1)level(2)},{passive:true})
-previewSrc.onclick=()=>{if(url)stop();else{let [a,b]=lo===hi?bounds(focusAt):[lo,hi];listen(a,b)}}
+trans.addEventListener('wheel',e=>{if(!desktop.matches&&e.deltaY>0&&sheetLevel===1)level(2)},{passive:true})
+previewSrc.onclick=()=>{recall();if(url)stop();else{let [a,b]=lo===hi?bounds(focusAt):[lo,hi];listen(a,b)}}
 srcSpeed.onclick=()=>{speed.click();srcSpeed.textContent=speed.textContent}
 function useSource(){
- if(!left)return
+ recall();if(!left)return
  let part=stamp(highlighted()),l=lo,h=hi,y=trans.scrollTop
  if(!part.length)return
  insertParts(part)
@@ -1670,7 +1715,7 @@ function pop(box){blurEditor();box.showModal()}
 editBtn.onclick=()=>pop(actions)
 actions.addEventListener('click',e=>{if(e.target.closest('button'))actions.close()})
 typeBtn.onclick=()=>pop(formats)
-atPoint.onclick=()=>{if(left)closeSheet();pop(insertMenu)}
+atPoint.onclick=()=>{if(left){if(desktop.matches)syncPoint();else closeSheet()}pop(insertMenu)}
 done.onclick=()=>{blurEditor();closeSheet();wave.hidden=waveBar.hidden=true;persist()}
 for(let box of [actions,formats,insertMenu,listBox,exportBox]){
  box.addEventListener('click',e=>{
@@ -1682,7 +1727,7 @@ for(let box of [actions,formats,insertMenu,listBox,exportBox]){
 for(let id of [fontSize,spacing,textures])fontOptions.append(id.parentElement)
 for(let b of document.querySelectorAll('button[title]'))if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',b.title)
 function playStory(){
- if(left)closeSheet()
+ if(left&&!desktop.matches)closeSheet()
  if(url){stop();draw();return}
  let begin=total(doc.slice(0,lo)),end=total(doc)
  if(caret!==limit){
@@ -1717,11 +1762,13 @@ async function encodeMp3(pcm){
  return new Blob(data,{type:'audio/mpeg'})
 }
 exp.onclick=()=>{
- if(doc.some(t=>t.script)&&!confirm('Oinspelade manus blir tystnad. Exportera ändå?'))return
+ wavBtn.disabled=mp3Btn.disabled=!doc.length
  projects.close();exportMsg.textContent='WAV är okomprimerat. MP3-kodaren hämtas första gången. Ljudet stannar på enheten.';exportBox.showModal()
 }
-wavBtn.onclick=()=>{downloadAudio(wav(doc),'wav');exportBox.close()}
+function allowSilence(){return !doc.some(t=>t.script)||confirm('Oinspelade manus blir tystnad. Exportera ändå?')}
+wavBtn.onclick=()=>{if(!allowSilence())return;downloadAudio(wav(doc),'wav');exportBox.close()}
 mp3Btn.onclick=async()=>{
+ if(!allowSilence())return
  mp3Btn.disabled=true;exportMsg.textContent='Skapar MP3 …'
  try{downloadAudio(await encodeMp3(render(doc)),'mp3');exportBox.close()}
  catch{exportMsg.textContent='Kunde inte skapa MP3. Kontrollera anslutningen eller välj WAV.'}
@@ -1738,5 +1785,277 @@ async function decodeOriginal(original,n){
  return pcm
 }
 
+const desktop=matchMedia('(min-width:850px)')
+let memory=null,dragged=null
+const mainEl=document.querySelector('main')
+function dockWidth(percent){
+ let v=Math.max(30,Math.min(62,percent))
+ mainEl.style.setProperty('--dock',v+'%')
+ return v
+}
+try{dockWidth(Number(localStorage.getItem('textur.dock'))||41)}catch{}
+function sizeDock(e){
+ let r=mainEl.getBoundingClientRect()
+ return dockWidth(100*(r.right-e.clientX)/r.width)
+}
+gripper.onpointermove=e=>{if(desktop.matches&&gripper.hasPointerCapture(e.pointerId))sizeDock(e)}
+function remember(){
+ if(!left||panels.hidden)return
+ memory={id:source.value,l:lo,h:hi,f:focusAt,p:pos}
+}
+function recall(){
+ if(!left&&memory?.id===source.value){
+ let m=memory
+ choose(true,m.l,m.h,m.f);pos=m.p;draw()
+ }
+}
+function savedRange(){
+ trans.querySelectorAll('.remember').forEach(w=>w.classList.remove('remember'))
+ if(!left&&memory?.id===source.value){
+ let {l,h}=memory
+ if(l===h){let row=trans.querySelector('[data-start="'+l+'"]');if(row)row.classList.add('activeP')}
+ else for(let w of trans.querySelectorAll('.token'))if(+w.dataset.n>=l&&+w.dataset.n<h)w.classList.add('remember')
+ }
+}
+const dropSpot=document.createElement('i')
+dropSpot.id='dropSpot';dropSpot.hidden=true;page.append(dropSpot)
+function atMouse(e){
+ let r=story.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)return -1
+ if(e.clientY<r.top+24)story.scrollTop-=10
+ if(e.clientY>r.bottom-24)story.scrollTop+=10
+ mirror.scrollTop=story.scrollTop
+ mirror.style.cssText='pointer-events:auto;z-index:3'
+ let p=document.caretPositionFromPoint?.(e.clientX,e.clientY)
+ let range=p?null:document.caretRangeFromPoint?.(e.clientX,e.clientY)
+ mirror.style.cssText=''
+ let node=p?.offsetNode||range?.startContainer,n=p?.offset??range?.startOffset??0
+ if(node?.parentElement?.dataset.k!=null)return offsets[+node.parentElement.dataset.k].start+n
+ if(node===mirror)return offsets[+mirror.childNodes[n]?.dataset?.k]?.start??priorText.length
+ if(node?.nextSibling?.dataset?.k!=null)return offsets[+node.nextSibling.dataset.k].start
+ return priorText.length
+}
+document.addEventListener('dragstart',e=>{
+ dragged=null
+ if(trans.contains(e.target)){
+ readSelection()
+ if(!left||lo===hi)return
+ dragged={source:true,parts:stamp(highlighted())}
+ e.dataTransfer.effectAllowed='copy'
+ }else if(e.target===story&&story.selectionStart!==story.selectionEnd){
+ let a=story.selectionStart,b=story.selectionEnd
+ dragged={a,b,parts:subset(a,b)}
+ e.dataTransfer.effectAllowed='copyMove'
+ }
+ if(dragged)e.dataTransfer.setData('text/plain',layout(dragged.parts).text)
+})
+function fileDrag(e){return Array.from(e.dataTransfer.types).includes('Files')}
+function endDrag(){dragged=null;dropSpot.hidden=true}
+document.addEventListener('dragend',endDrag)
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)dropSpot.hidden=true})
+document.addEventListener('dragover',e=>{
+ if(fileDrag(e)||e.dataTransfer.types.includes('text/uri-list')){
+ e.preventDefault();e.dataTransfer.dropEffect=fileDrag(e)?'copy':'none';return
+ }
+ let n=atMouse(e);dropSpot.hidden=true
+ if(n<0)return
+ e.preventDefault()
+ e.dataTransfer.dropEffect=dragged&&!dragged.source&&!e.ctrlKey&&!e.altKey?'move':'copy'
+ let b=story.getBoundingClientRect(),r=locationAt(n)
+ if(r){dropSpot.style.left=(r.left-b.left)+'px';dropSpot.style.top=(r.top-b.top)+'px';dropSpot.hidden=false}
+})
+document.addEventListener('drop',e=>{
+ let d=dragged;endDrag()
+ if(fileDrag(e)){
+ e.preventDefault()
+ let files=Array.from(e.dataTransfer.files)
+ if(files.length)queueFiles(files)
+ else notify('Ingen lokal fil mottogs. Välj filen via plus.')
+ return
+ }
+ let text=e.dataTransfer.getData('text/plain')
+ if(e.dataTransfer.types.includes('text/uri-list')||/^file:\/\//i.test(text)){
+ e.preventDefault();notify('Länkar öppnas inte. Välj en lokal fil.');return
+ }
+ let n=atMouse(e)
+ if(n<0)return
+ e.preventDefault()
+ if(d){
+ if(!d.source&&!e.altKey&&!e.ctrlKey){
+ if(n>=d.a&&n<=d.b)return
+ let parts=d.parts
+ let a=n<d.a?[...subset(0,n),...parts,...subset(n,d.a),...subset(d.b,priorText.length)]:[...subset(0,d.a),...subset(d.b,n),...parts,...subset(n,priorText.length)]
+ let k=n<d.a?subset(0,n).length:subset(0,d.a).length+subset(d.b,n).length
+ commitCharacters(a,layout(a.slice(0,k+parts.length)).text.length)
+ }else insertParts(stamp(d.parts),n,n)
+ }else if(text)insertParts(scriptPieces(text),n,n)
+})
+function durationLabel(n){
+ let secs=Math.round(n/R),hours=Math.floor(secs/3600)
+ return (hours?hours+':':'')+String(Math.floor(secs/60)%60).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')
+}
+function entry(button,name,status,duration){
+ button.classList.add('entry');button.title=name
+ let title=document.createElement('b'),sub=document.createElement('small'),time=document.createElement('time')
+ title.textContent=name;sub.textContent=status;time.textContent=duration
+ button.replaceChildren(title,sub);return time
+}
+const failures=[]
+function failImport(f,why){
+ failures.unshift({file:f,why});libraryList()
+ notify('Import misslyckades · Se klipplistan')
+}
+function queueFiles(files){
+ for(let f of files){
+ if(!f.size||/\.dbx$/i.test(f.name)){failImport(f,!f.size?'Tom fil':'Formatet stöds inte. Välj ljudfilen i stället.');continue}
+ pending.push({key:'q'+uid(),file:f})
+ }
+ file.value=''
+ if(insertMenu.open)insertMenu.close()
+ if(!listBox.open&&!document.querySelector('dialog[open]'))openList()
+ libraryList();persist();decodeNext()
+}
+function jobRows(){
+ clipsBtn.classList.toggle('warn',!!failures.length||sources.some(s=>s?.status==='Fel'))
+ clipsBtn.classList.toggle('busy',!!pending.length||activeJob!=null||!!jobs.length)
+ for(let err of failures){
+ let f=err.file,r=document.createElement('div')
+ r.className='issue'
+ let b=document.createElement('b'),p=document.createElement('p'),retry=document.createElement('button'),remove=document.createElement('button')
+ b.textContent='⚠ '+f.name
+ p.textContent=err.why+' · '+(f.type||'Okänt format')+' · '+Math.ceil(f.size/1024)+' kB'
+ remove.textContent='Ta bort';remove.onclick=()=>{failures.splice(failures.indexOf(err),1);libraryList()}
+ retry.textContent='Försök igen';retry.onclick=()=>{remove.click();queueFiles([f])}
+ r.append(b,p,retry,remove);shelf.append(r)
+ }
+ pending.forEach(({file:f},i)=>{
+ let r=document.createElement('div')
+ r.className='row'
+ let line=document.createElement('div'),b=document.createElement('b'),info=document.createElement('small')
+ line.className='brief';b.textContent=f.name;info.textContent=i?'I kö':isMovie(f)?'Extraherar ljud …':'Läser ljud …'
+ line.append(b,info);r.append(line);shelf.append(r)
+ })
+}
+function isMovie(f){return /^video\//.test(f.type)&&!f.name.match(/\.m4a$/i)||/\.(mp4|mov|m4v|mkv|avi)$/i.test(f.name)}
+async function importMedia(f){
+ if(!isMovie(f))return {pcm:await decodeOriginal(f),original:f}
+ let pcm
+ try{pcm=await decodeOriginal(f)}
+ catch{
+ const m=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.21.0/+esm')
+ const input=new m.Input({formats:m.ALL_FORMATS,source:new m.BlobSource(f)})
+ let track=await input.getPrimaryAudioTrack()
+ if(!track)throw Error('Videon saknar ljudspår')
+ let sink=new m.AudioBufferSink(track),blocks=[],size=0
+ for await(let frame of sink.buffers()){
+ let b=frame.buffer,context=new OfflineAudioContext(1,Math.ceil(b.duration*R),R),s=context.createBufferSource()
+ s.buffer=b;s.connect(context.destination);s.start()
+ let block=(await context.startRendering()).getChannelData(0)
+ blocks.push(block);size+=block.length
+ }
+ pcm=new Int16Array(size);let i=0
+ for(let b of blocks)for(let v of b)pcm[i++]=Math.max(-32767,Math.min(32767,v*32767))
+ }
+ if(!pcm.length)throw Error('Ljudspår saknas')
+ let original=await encodeMp3(pcm)
+ return {pcm:await decodeOriginal(original),original}
+}
+
+let batch=null,sharedStream=null
+function scriptsInOrder(){
+ return doc.flatMap((t,i)=>t.script&&t.text.trim()?[{i,key:t.script,text:t.text}]:[])
+}
+function startReading(){
+ let parts=scriptsInOrder()
+ if(!parts.length){openStudio(null,lo,true);capture();return}
+ if(parts.length===1){openStudio(parts[0].key,parts[0].i);capture();return}
+ openStudio(null,null,true)
+ batch=parts
+ studioTitle.textContent='Alla prator'
+ scriptTitle.value='Prator · '+new Date().toLocaleTimeString('sv-SE')
+ estimate.textContent='Gör en kort paus mellan pratorna.'
+ reading.hidden=false;reading.replaceChildren()
+ parts.forEach(({text},i)=>{
+ let small=document.createElement('small'),p=document.createElement('p')
+ small.textContent='PRATA '+(i+1)+' / '+parts.length;p.textContent=text
+ reading.append(small,p)
+ })
+ capture()
+}
+function normalized(t){return t.toLocaleLowerCase('sv-SE').replace(/[^\p{L}\p{N}]/gu,'')}
+function matchPrator(parts,words){
+ const expected=parts.map(p=>p.text.split(/\s+/).map(normalized).filter(Boolean))
+ let target=expected.flat(),actual=words.map(normalized),n=target.length,m=actual.length
+ if(!n||!m||n*m>4000000||expected.some(x=>!x.length))return null
+ let dp=Array.from({length:n+1},()=>new Uint16Array(m+1))
+ for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){
+ dp[i][j]=target[i-1]===actual[j-1]?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1])
+ }
+ let found=new Map(),i=n,j=m
+ while(i&&j){
+ if(target[i-1]===actual[j-1]){found.set(--i,--j)}
+ else if(dp[i-1][j]>=dp[i][j-1])i--
+ else j--
+ }
+ let k=0,groups=[]
+ for(let phrase of expected){
+ let hits=phrase.map(()=>found.get(k++)).filter(x=>x!=null)
+ if(!hits.length||hits.length/phrase.length<.8||hits.length/(hits.at(-1)-hits[0]+1)<.75)return null
+ groups.push(hits)
+ }
+ if(found.size/m<.8||groups[0][0]>1||groups.at(-1).at(-1)<m-2)return null
+ let cuts=[0]
+ for(let i=1;i<groups.length;i++){
+ let prev=groups[i-1].at(-1),start=groups[i][0]
+ if(start!==prev+1||!found.has(expected.slice(0,i).reduce((a,p)=>a+p.length,0)))return null
+ cuts.push(start)
+ }
+ return [...cuts,m]
+}
+function placeBatch(id){
+ let s=sources[id],parts=s.readings
+ if(!parts)return
+ if(studio.open||detail.open){
+ let modal=detail.open?detail:studio
+ modal.addEventListener('close',()=>placeBatch(id),{once:true});return
+ }
+ let cuts=matchPrator(parts,s.words)
+ if(!cuts||parts.some(p=>doc[p.i]?.script!==p.key||doc[p.i]?.text!==p.text)){
+ s.status='Granska · hela tagningen sparad'
+ notify('Osäker matchning. Tagningen finns i klipplistan.');libraryList();persist();return
+ }
+ let chunks=tokens(id),mapped=new Map()
+ parts.forEach((p,k)=>{
+ let ts=stamp(chunks.slice(cuts[k],cuts[k+1]))
+ ts[0].join=doc[p.i].join;mapped.set(p.i,ts)
+ })
+ s.status='Klar · '+parts.length+' prator'
+ change(doc.flatMap((t,i)=>mapped.get(i)||[t]),parts[0].i)
+ notify('Pratorna har placerats. Lyssna på skarvarna.')
+}
+async function tabInput(){
+ let shared=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser'},audio:{suppressLocalAudioPlayback:false},selfBrowserSurface:'exclude',systemAudio:'exclude',surfaceSwitching:'exclude'})
+ let v=shared.getVideoTracks()[0],a=shared.getAudioTracks()[0]
+ if(!a||v?.getSettings().displaySurface&&v.getSettings().displaySurface!=='browser'){
+ shared.getTracks().forEach(t=>t.stop())
+ throw Error('Välj en webbläsarflik och aktivera Dela flikljud.')
+ }
+ sharedStream=shared
+ return new MediaStream([a])
+}
+function captureTab(){
+ insertMenu.close();openStudio(null,null,true);studioTitle.textContent='Spela in flikljud';scriptTitle.value='Flikljud '+new Date().toLocaleTimeString('sv-SE')
+ capture(true)
+}
+function exportText(copyOnly){
+ let text=layout(doc).text
+ if(copyOnly)navigator.clipboard.writeText(text).then(()=>{exportMsg.textContent='Texten kopierad.'}).catch(()=>{exportMsg.textContent='Kunde inte kopiera. Spara textfilen i stället.'})
+ else downloadAudio(new Blob([text],{type:'text/plain;charset=utf-8'}),'txt')
+}
+
+tabBtn.disabled=!navigator.mediaDevices?.getDisplayMedia||/iPhone|iPad|Android/.test(navigator.userAgent)
+exportTool.onclick=()=>exp.click()
+story.onfocus=()=>{if(!desktop.matches&&!panels.hidden)closeSheet(false);if(!waveBar.hidden)wave.hidden=waveBar.hidden=true;fit();readEditor()}
+story.addEventListener('blur',()=>mainEl.classList.remove('typing'))
 window.onresize=fit;fit();boot()
 </script></html>
